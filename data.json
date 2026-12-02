@@ -1,0 +1,128 @@
+[
+{
+"n": 1,
+"slug": "01-que-es-sql-injection",
+"title": "¿Qué es la inyección SQL?",
+"tag": "FUNDAMENTOS",
+"tone": "cyan",
+"desc": "Qué es una inyección SQL, por qué aparece y por qué lleva décadas en el top de OWASP.",
+"dur": 72
+},
+{
+"n": 2,
+"slug": "02-tipos-de-inyeccion",
+"title": "Los 3 grandes tipos de SQLi",
+"tag": "FUNDAMENTOS",
+"tone": "cyan",
+"desc": "In-band, inferencial (blind) y out-of-band: el mapa para entender todas las técnicas.",
+"dur": 56
+},
+{
+"n": 3,
+"slug": "03-bypass-de-login",
+"title": "Bypass de autenticación",
+"tag": "IN-BAND",
+"tone": "red",
+"desc": "Por qué concatenar usuario y contraseña en la consulta permite saltarse el login, y cómo evitarlo.",
+"dur": 66
+},
+{
+"n": 4,
+"slug": "04-union-based",
+"title": "Inyección basada en UNION",
+"tag": "IN-BAND",
+"tone": "red",
+"desc": "Cómo UNION SELECT permite anexar datos de otras tablas a una consulta, y cómo cortarlo.",
+"dur": 61
+},
+{
+"n": 5,
+"slug": "05-error-based",
+"title": "Inyección basada en errores",
+"tag": "IN-BAND",
+"tone": "red",
+"desc": "Cómo los mensajes de error detallados filtran datos, y por qué nunca deben llegar al usuario.",
+"dur": 53
+},
+{
+"n": 6,
+"slug": "06-blind-booleana",
+"title": "Blind SQLi booleana",
+"tag": "INFERENCIAL",
+"tone": "orange",
+"desc": "Extraer datos bit a bit cuando la página solo responde verdadero o falso.",
+"dur": 55
+},
+{
+"n": 7,
+"slug": "07-blind-por-tiempo",
+"title": "Blind SQLi por tiempo",
+"tag": "INFERENCIAL",
+"tone": "orange",
+"desc": "Cuando la página responde siempre igual, el reloj se convierte en el canal de fuga.",
+"dur": 60
+},
+{
+"n": 8,
+"slug": "08-out-of-band",
+"title": "Inyección out-of-band",
+"tag": "OUT-OF-BAND",
+"tone": "purple",
+"desc": "Cuando los datos salen por un canal de red distinto, como una consulta DNS.",
+"dur": 55
+},
+{
+"n": 9,
+"slug": "09-stacked-queries",
+"title": "Consultas apiladas",
+"tag": "IN-BAND",
+"tone": "red",
+"desc": "Cuando se puede ejecutar más de una sentencia separada por punto y coma.",
+"dur": 59
+},
+{
+"n": 10,
+"slug": "10-segundo-orden",
+"title": "Inyección de segundo orden",
+"tag": "AVANZADO",
+"tone": "purple",
+"desc": "El payload se guarda inofensivo y estalla después, cuando otra parte de la app lo usa.",
+"dur": 55
+},
+{
+"n": 11,
+"slug": "11-evasion-de-filtros",
+"title": "Evasión de filtros y WAF",
+"tag": "AVANZADO",
+"tone": "purple",
+"desc": "Por qué las listas negras fallan y por qué filtrar no sustituye a parametrizar.",
+"dur": 53
+},
+{
+"n": 12,
+"slug": "12-orm-y-falsa-seguridad",
+"title": "¿El ORM me protege?",
+"tag": "DEFENSA",
+"tone": "green",
+"desc": "Los ORM ayudan, pero el raw SQL y los filtros dinámicos pueden reintroducir el fallo.",
+"dur": 55
+},
+{
+"n": 13,
+"slug": "13-como-protegerse",
+"title": "Cómo protegerte de verdad",
+"tag": "DEFENSA",
+"tone": "green",
+"desc": "Defensa en capas: parametrizar, validar, mínimos privilegios, errores y monitorización.",
+"dur": 77
+},
+{
+"n": 14,
+"slug": "14-resumen-y-cierre",
+"title": "Todo lo que aprendiste",
+"tag": "RESUMEN",
+"tone": "cyan",
+"desc": "Repaso completo de la serie: tipos, técnicas y defensas de la inyección SQL.",
+"dur": 56
+}
+]

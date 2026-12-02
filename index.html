@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Injection · De cero a experto — Shorts</title>
+<meta name="description" content="Serie de shorts en castellano que explican la inyección SQL de cero a experto: qué es, todas las técnicas y cómo protegerse.">
+<style>
+  :root{
+    --bg:#0a0d13; --bg2:#0e131c; --card:#111722; --card2:#0d1117;
+    --bd:#20293a; --tx:#e6edf3; --dim:#8b98a9; --faint:#566173;
+    --accent:#38bdf8; --accent2:#a78bfa; --radius:18px;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  [data-theme="light"]{
+    --bg:#f4f6fb; --bg2:#eaeef7; --card:#ffffff; --card2:#f6f8fc;
+    --bd:#d9e0ec; --tx:#101726; --dim:#5a6678; --faint:#94a0b3;
+    --accent:#0a84d8; --accent2:#7c4ddb;
+    --shadow:0 18px 44px rgba(20,40,80,.12);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--tx);line-height:1.6;
+    transition:background .3s,color .3s;}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+  /* fondo decorativo */
+  .glow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+  .glow::before,.glow::after{content:"";position:absolute;border-radius:50%;filter:blur(120px);opacity:.5}
+  .glow::before{width:620px;height:620px;top:-220px;left:50%;transform:translateX(-50%);
+    background:radial-gradient(circle,var(--accent),transparent 70%)}
+  .glow::after{width:480px;height:480px;bottom:-180px;right:-120px;
+    background:radial-gradient(circle,var(--accent2),transparent 70%);opacity:.35}
+
+  /* header */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+    background:color-mix(in srgb,var(--bg) 78%,transparent);
+    border-bottom:1px solid var(--bd)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px}
+  .brand .logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#031018;
+    font-family:ui-monospace,monospace;font-weight:900;font-size:19px}
+  .brand small{display:block;font-weight:600;color:var(--dim);font-size:11px;letter-spacing:2px}
+  .toggle{display:flex;align-items:center;gap:9px;border:1px solid var(--bd);
+    background:var(--card);color:var(--tx);padding:9px 15px;border-radius:30px;
+    cursor:pointer;font-weight:600;font-size:14px;transition:.2s}
+  .toggle:hover{border-color:var(--accent)}
+
+  /* hero */
+  .hero{padding:72px 0 42px;text-align:center}
+  .chip{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--bd);
+    background:var(--card);padding:7px 15px;border-radius:30px;font-size:13px;
+    font-weight:700;color:var(--accent);letter-spacing:.5px;margin-bottom:22px}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 25%,transparent)}
+  h1{font-size:clamp(34px,6vw,62px);line-height:1.08;margin:0 0 18px;font-weight:900;
+    letter-spacing:-1.5px}
+  h1 .g{background:linear-gradient(120deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:640px;margin:0 auto 30px;color:var(--dim);font-size:clamp(16px,2.4vw,19px)}
+  .stats{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+  .stat b{display:block;font-size:30px;font-weight:900;color:var(--tx)}
+  .stat span{font-size:13px;color:var(--faint);letter-spacing:.5px;text-transform:uppercase}
+
+  /* grid */
+  .section-h{display:flex;align-items:baseline;justify-content:space-between;
+    margin:46px 0 22px;gap:16px;flex-wrap:wrap}
+  .section-h h2{font-size:26px;margin:0;font-weight:800}
+  .section-h p{margin:0;color:var(--faint);font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;padding-bottom:30px}
+  .card{background:var(--card);border:1px solid var(--bd);border-radius:var(--radius);
+    overflow:hidden;cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s;
+    display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:var(--shadow)}
+  .thumb{position:relative;aspect-ratio:9/16;background:var(--card2);overflow:hidden}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .play{position:absolute;inset:0;display:grid;place-items:center;
+    background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.35));opacity:0;transition:.22s}
+  .card:hover .thumb .play{opacity:1}
+  .thumb .play i{width:62px;height:62px;border-radius:50%;background:rgba(10,15,22,.72);
+    border:2px solid #fff;display:grid;place-items:center}
+  .thumb .play i::after{content:"";border-left:19px solid #fff;border-top:12px solid transparent;
+    border-bottom:12px solid transparent;margin-left:5px}
+  .num{position:absolute;top:10px;left:10px;font-family:ui-monospace,monospace;font-weight:800;
+    font-size:12px;background:rgba(5,8,12,.72);color:#fff;padding:5px 9px;border-radius:8px;
+    border:1px solid rgba(255,255,255,.14)}
+  .len{position:absolute;bottom:10px;right:10px;font-family:ui-monospace,monospace;font-size:12px;
+    background:rgba(5,8,12,.72);color:#fff;padding:4px 8px;border-radius:7px}
+  .meta{padding:15px 16px 18px}
+  .meta .t{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px}
+  .meta h3{margin:0 0 7px;font-size:17px;font-weight:800;line-height:1.25}
+  .meta p{margin:0;color:var(--dim);font-size:13.5px;line-height:1.45}
+
+  /* tonos */
+  .tone-cyan{color:#38bdf8} .tone-red{color:#ff6b6b} .tone-orange{color:#fb923c}
+  .tone-purple{color:#a78bfa} .tone-green{color:#4ade80}
+
+  /* modal */
+  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+    background:rgba(4,7,12,.82);backdrop-filter:blur(8px);padding:20px}
+  .modal.on{display:flex}
+  .player{position:relative;width:min(420px,94vw);display:flex;flex-direction:column;gap:14px}
+  .player video{width:100%;aspect-ratio:9/16;border-radius:16px;background:#000;
+    border:1px solid var(--bd);box-shadow:var(--shadow)}
+  .pinfo{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+  .pinfo h3{margin:0 0 5px;font-size:17px}
+  .pinfo p{margin:0;color:var(--dim);font-size:13.5px}
+  .pnav{display:flex;gap:10px;justify-content:space-between;margin-top:12px}
+  .pnav button{flex:1;border:1px solid var(--bd);background:var(--card2);color:var(--tx);
+    padding:10px;border-radius:10px;cursor:pointer;font-weight:600;transition:.2s}
+  .pnav button:hover:not(:disabled){border-color:var(--accent)}
+  .pnav button:disabled{opacity:.35;cursor:default}
+  .close{position:absolute;top:-6px;right:-6px;width:38px;height:38px;border-radius:50%;
+    background:var(--card);border:1px solid var(--bd);color:var(--tx);font-size:20px;cursor:pointer;
+    display:grid;place-items:center;z-index:2}
+  .dl{text-align:center;font-size:13px;color:var(--faint)}
+  .dl a{color:var(--accent);font-weight:600}
+
+  footer{border-top:1px solid var(--bd);margin-top:40px;padding:34px 0;color:var(--faint);
+    font-size:13.5px;text-align:center}
+  footer .warn{max-width:620px;margin:0 auto 14px;color:var(--dim);
+    border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:12px 16px}
+  @media(max-width:560px){.hero{padding:48px 0 30px}.stats{gap:20px}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="logo">&lt;/&gt;</span>
+      <span>SQL INJECTION<small>DE CERO A EXPERTO</small></span>
+    </a>
+    <button class="toggle" id="themeBtn" aria-label="Cambiar tema">
+      <span id="themeIcon">🌙</span><span id="themeTxt">Oscuro</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap">
+    <span class="chip"><span class="dot"></span>SERIE EDUCATIVA · CASTELLANO</span>
+    <h1>Domina la <span class="g">inyección SQL</span><br>de cero a experto</h1>
+    <p class="lead">Catorce shorts que explican qué es, todas las técnicas que existen y,
+      sobre todo, cómo protegerte. Seguridad defensiva, al estilo de OWASP.</p>
+    <div class="stats">
+      <div class="stat"><b id="sN">14</b><span>Shorts</span></div>
+      <div class="stat"><b id="sMin">14</b><span>Minutos</span></div>
+      <div class="stat"><b>9:16</b><span>Vertical</span></div>
+      <div class="stat"><b>ES</b><span>Voz nativa</span></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-h">
+      <h2>La serie completa</h2>
+      <p>Pulsa cualquier short para reproducirlo</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="player">
+    <button class="close" id="closeBtn">×</button>
+    <video id="vid" controls playsinline></video>
+    <div class="pinfo">
+      <h3 id="pTitle"></h3>
+      <p id="pDesc"></p>
+      <div class="pnav">
+        <button id="prevBtn">← Anterior</button>
+        <button id="nextBtn">Siguiente →</button>
+      </div>
+    </div>
+    <div class="dl">Descargar: <a id="dlLink" download>MP4 en vertical</a></div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="warn">⚠️ Contenido con fines <b>educativos y defensivos</b>. Pon a prueba
+      únicamente sistemas propios o con autorización expresa.</div>
+    SQL Injection · De cero a experto — serie de shorts en castellano.<br>
+    Generado para divulgación de ciberseguridad.
+  </div>
+</footer>
+
+<script>
+let DATA=[], cur=0;
+const grid=document.getElementById('grid');
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+  DATA=d;
+  document.getElementById('sN').textContent=d.length;
+  document.getElementById('sMin').textContent=Math.round(d.reduce((a,x)=>a+x.dur,0)/60);
+  grid.innerHTML=d.map((s,i)=>`
+    <article class="card" onclick="openAt(${i})">
+      <div class="thumb">
+        <span class="num">${String(s.n).padStart(2,'0')}</span>
+        <span class="len">${fmt(s.dur)}</span>
+        <img loading="lazy" src="thumbs/${s.slug}.jpg" alt="${s.title}">
+        <div class="play"><i></i></div>
+      </div>
+      <div class="meta">
+        <div class="t tone-${s.tone}">${s.tag}</div>
+        <h3>${s.title}</h3>
+        <p>${s.desc}</p>
+      </div>
+    </article>`).join('');
+});
+
+const modal=document.getElementById('modal'), vid=document.getElementById('vid');
+function openAt(i){
+  cur=i; const s=DATA[i];
+  vid.src=`videos/${s.slug}.mp4`;
+  document.getElementById('pTitle').textContent=`${String(s.n).padStart(2,'0')}. ${s.title}`;
+  document.getElementById('pDesc').textContent=s.desc;
+  document.getElementById('dlLink').href=`videos/${s.slug}.mp4`;
+  document.getElementById('prevBtn').disabled=i===0;
+  document.getElementById('nextBtn').disabled=i===DATA.length-1;
+  modal.classList.add('on'); vid.play().catch(()=>{});
+}
+function close(){modal.classList.remove('on');vid.pause();}
+document.getElementById('closeBtn').onclick=close;
+modal.onclick=e=>{if(e.target===modal)close();};
+document.getElementById('prevBtn').onclick=()=>openAt(cur-1);
+document.getElementById('nextBtn').onclick=()=>openAt(cur+1);
+vid.addEventListener('ended',()=>{if(cur<DATA.length-1)openAt(cur+1);});
+document.addEventListener('keydown',e=>{
+  if(!modal.classList.contains('on'))return;
+  if(e.key==='Escape')close();
+  if(e.key==='ArrowRight'&&cur<DATA.length-1)openAt(cur+1);
+  if(e.key==='ArrowLeft'&&cur>0)openAt(cur-1);
+});
+
+// tema claro/oscuro
+const html=document.documentElement, tBtn=document.getElementById('themeBtn');
+const tIcon=document.getElementById('themeIcon'), tTxt=document.getElementById('themeTxt');
+function setTheme(t){
+  html.setAttribute('data-theme',t);
+  localStorage.setItem('theme',t);
+  tIcon.textContent=t==='dark'?'🌙':'☀️';
+  tTxt.textContent=t==='dark'?'Oscuro':'Claro';
+}
+setTheme(localStorage.getItem('theme')|| (matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+tBtn.onclick=()=>setTheme(html.getAttribute('data-theme')==='dark'?'light':'dark');
+</script>
+</body>
+</html>
